@@ -1,23 +1,18 @@
-# Base image (Python 3.9 slim for lightweight container)
-FROM python:3.13
+# Base Python image
+FROM python:3.13-slim
 
-# Working directory set karo
+# Working directory
 WORKDIR /app
 
-# uv install karo
-RUN pip install --no-cache-dir uv
+# Copy Python dependencies and install
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Project dependencies ke liye pyproject.toml aur uv.lock (agar hai) copy karo
-COPY pyproject.toml uv.lock* ./
+# Install system-level dependencies (ffmpeg)
+RUN apt-get update && apt-get install -y ffmpeg
 
-# Dependencies install karo using uv
-RUN uv sync --frozen --no-install-project
-
-# Baki project files copy karo
+# Copy project files
 COPY . .
 
-# Expose port for FastAPI
-EXPOSE 8000
-
-# FastAPI app run karo using uv
-CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start FastAPI server
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
